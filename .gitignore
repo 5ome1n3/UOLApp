@@ -43,3 +43,4 @@ tomcat.8080/
 # Datasource local storage ignored files
 /dataSources/
 /dataSources.local.xml
+!gradle/wrapper/gradle-wrapper.jar
