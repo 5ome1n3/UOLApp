@@ -19,6 +19,9 @@ dependencies {
     implementation(ktorLibs.server.core)
     implementation(ktorLibs.server.tomcat)
     implementation(libs.logback.classic)
+    implementation("org.jetbrains.exposed:exposed-core:1.5.1")
+    implementation("org.jetbrains.exposed:exposed-jdbc:1.5.1")
+    runtimeOnly("org.xerial.:sqlite-jdbc:3.53.4.0")
 
     testImplementation(kotlin("test"))
     testImplementation(ktorLibs.server.testHost)

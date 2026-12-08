@@ -6,21 +6,12 @@ import io.ktor.server.request.receiveParameters
 import io.ktor.server.application.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
-import io.ktor.server.http.content.respondResource
+import io.ktor.server.http.content.*
 
 fun Application.configureRouting() {
     routing {
         get("/") {
             call.respondResource("templates/Authentication.html")
-        }
-
-        get("/a") {
-            val doc = "<a href='/b'> shut </a>"
-            call.respondText(doc, ContentType.parse("text/html"))
-        }
-
-        get("/b") {
-            call.respondText("up", ContentType.Text.Html)
         }
 
         post("/login") {
@@ -34,7 +25,7 @@ fun Application.configureRouting() {
                 return@post
             }
 
-            call.respondText("Login request received!")
+            call.respondResource("templates/home.html")
         }
     }
 }
