@@ -1,0 +1,97 @@
+
+        :root {
+            --pico-primary: #245c2c;
+            --pico-primary-hover: #19451f;
+        }
+
+        body {
+            background-color: #f4f7f2;
+        }
+
+        /* Header */
+        .portal-header {
+            background: #245c2c;
+            color: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+        }
+
+        .portal-header h1 {
+            color: white;
+            margin: 0;
+        }
+
+        /* Main layout */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 180px 1fr;
+            gap: 25px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .sidebar a {
+            display: block;
+            text-align: center;
+            padding: 18px 10px;
+            background: #245c2c;
+            color: white;
+            border-radius: 50px;
+            text-decoration: none;
+        }
+
+        .sidebar a:hover {
+            background: #397c42;
+        }
+
+        /* Dashboard cards */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            min-height: 180px;
+            border: 2px solid #245c2c;
+        }
+
+        .card h3 {
+            color: #245c2c;
+        }
+
+        /* Mobile layout */
+        @media (max-width: 750px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .sidebar a {
+                flex: 1;
+                min-width: 100px;
+            }
+
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 450px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
