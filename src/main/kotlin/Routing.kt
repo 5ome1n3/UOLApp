@@ -24,7 +24,9 @@ fun Application.configureRouting() {
                 call.respond(HttpStatusCode.BadRequest, "Email and password are required.")
                 return@post
             }
+            else {
 
+            }
             call.respondResource("templates/home.html")
         }
     }

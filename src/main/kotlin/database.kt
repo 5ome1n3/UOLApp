@@ -149,8 +149,6 @@ fun findFreePeopleAt(day: String, hourName: String): List<String> {
             }
     }
 
-    return names
-}
 
 fun main() {
     println("find the times when everyone is free")
