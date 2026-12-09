@@ -15,6 +15,7 @@ val db = Database.connect("jdbc:sqlite:database.db", "org.sqlite.JDBC")
 object UsersTable : Table("Users") {
     val forename = text("Forename")
     val surname = text("Surname")
+    val password = text("password")
     val studentId = integer("Student_ID")
     val timetableId = integer("Timetable_ID")
 
@@ -149,6 +150,8 @@ fun findFreePeopleAt(day: String, hourName: String): List<String> {
             }
     }
 
+    return names
+}
 
 fun main() {
     println("find the times when everyone is free")
