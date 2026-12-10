@@ -29,7 +29,7 @@ fun Application.configureRouting() {
 
                 val valid: Boolean = checkCredentials(email, password)
                 if (valid) {
-                    val userData: MutableList<String> = getUserByEmail(email)
+
                     call.respondResource("templates/home.html")
                 } else {
                     call.respondResource("templates/Authentication.html")
