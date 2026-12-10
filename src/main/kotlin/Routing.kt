@@ -15,7 +15,7 @@ fun Application.configureRouting() {
         
         digitalCardRoutes()
         get("/") {
-            addUser("zayan", "akram", "123456", "hbsv0232@leeds.ac.uk")
+            //addUser("zayan", "akram", "123456", "hbsv0232@leeds.ac.uk")
             call.respondResource("templates/Authentication.html")
         }
 
