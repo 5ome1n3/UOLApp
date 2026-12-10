@@ -12,6 +12,8 @@ import org.jetbrains.exposed.v1.jdbc.Database
 
 fun Application.configureRouting() {
     routing {
+        
+        digitalCardRoutes()
         get("/") {
             call.respondResource("templates/Authentication.html")
         }

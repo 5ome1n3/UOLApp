@@ -22,6 +22,8 @@ dependencies {
     implementation("org.jetbrains.exposed:exposed-core:1.5.1")
     implementation("org.jetbrains.exposed:exposed-jdbc:1.5.1")
     runtimeOnly("org.xerial:sqlite-jdbc:3.53.4.0")
+    implementation("com.google.zxing:core:3.5.4")
+    implementation("com.google.zxing:javase:3.5.4")
 
     testImplementation(kotlin("test"))
     testImplementation(ktorLibs.server.testHost)
