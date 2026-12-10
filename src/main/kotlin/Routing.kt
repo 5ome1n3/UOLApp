@@ -13,7 +13,6 @@ import org.jetbrains.exposed.v1.jdbc.Database
 fun Application.configureRouting() {
     routing {
         get("/") {
-            //call.respond(dbFile.exists().toString())
             call.respondResource("templates/Authentication.html")
         }
 
@@ -26,20 +25,19 @@ fun Application.configureRouting() {
             if (email.isNullOrBlank() || password.isNullOrBlank()) {
                 call.respond(HttpStatusCode.BadRequest, "Email and password are required.")
                 return@post
-            }
-            else {
+            } else {
 
                 val valid: Boolean = checkCredentials(email, password)
                 if (valid) {
-                    //val userData: MutableList<String> = getUserByEmail(email)
+                    val userData: MutableList<String> = getUserByEmail(email)
                     call.respondResource("templates/home.html")
-                }
-                else {
-                    call.respond("Email or password is incorrect")
+                } else {
+                    call.respondResource("templates/Authentication.html")
                 }
 
             }
 
         }
+
     }
 }

@@ -172,11 +172,6 @@ fun hashFunc(input: String): String {
 
 fun emailExists(email: String): Boolean {
     var isInTable: Boolean = false
-
-    transaction(db) {
-
-    }
-    return false
     transaction(db) {
         UsersTable
             .select(UsersTable.email)
@@ -191,7 +186,7 @@ fun emailExists(email: String): Boolean {
 }
 
 fun addUser(forename: String, surname: String, password: String, email: String): Boolean {
-    if (!emailExists(email)) {
+    if (emailExists(email)) {
         return false
     }
     transaction(db) {
@@ -215,12 +210,7 @@ fun removeUser(email: String) {
     }
 }
 
-fun getUserByEmail(email: String): List<String> {
-    val tables: List<String> = transaction {
-        SchemaUtils.listTables()
-    }
-    return tables
-    print(tables)
+fun getUserByEmail(email: String): MutableList<String> {
     val userRow: MutableList<String> = mutableListOf()
     transaction(db) {
         UsersTable
