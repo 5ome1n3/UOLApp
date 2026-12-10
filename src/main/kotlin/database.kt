@@ -1,9 +1,16 @@
+package com.example
 import org.jetbrains.exposed.v1.core.* // provides building blocks for SQL in functions
 import org.jetbrains.exposed.v1.jdbc.* // Provides the connections between the actual connection and the sql features
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.jetbrains.exposed.v1.jdbc.SchemaUtils
+import java.io.File
+import java.security.MessageDigest
 
-val db = Database.connect("jdbc:sqlite:database.db", "org.sqlite.JDBC")
+val dbFile = File("database.db") // Adjust to match your subfolder
 
+
+
+var db = Database.connect("jdbc:sqlite:${dbFile.canonicalPath}", "org.sqlite.JDBC")
 /**
  * I chose to use objects over classes because it doesnt require me to instantiante containers everytime i need to use it as they are acessible from everywhere
  */
@@ -15,9 +22,10 @@ val db = Database.connect("jdbc:sqlite:database.db", "org.sqlite.JDBC")
 object UsersTable : Table("Users") {
     val forename = text("Forename")
     val surname = text("Surname")
-    val password = text("password")
-    val studentId = integer("Student_ID")
-    val timetableId = integer("Timetable_ID")
+    val passwordHash = text("password")
+    val email = text("email")
+    val studentId = integer("Student_ID").autoIncrement()
+    val timetableId = integer("Timetable_ID").autoIncrement()
 
     override val primaryKey = PrimaryKey(studentId)
 } //
@@ -153,22 +161,99 @@ fun findFreePeopleAt(day: String, hourName: String): List<String> {
     return names
 }
 
-fun main() {
-    println("find the times when everyone is free")
-    val everyoneFree = findTimesWhenEveryoneIsFree()
-    if (everyoneFree.isEmpty()) {
-        println("no one shares the same time")
-    } else {
-        println(everyoneFree)
+fun hashFunc(input: String): String {
+    val bytes = MessageDigest
+        .getInstance("SHA-256")
+        .digest(input.toByteArray(Charsets.UTF_8))
+
+    return bytes.joinToString("") { "%02x".format(it) }
+}
+
+
+fun emailExists(email: String): Boolean {
+    var isInTable: Boolean = false
+
+    transaction(db) {
+
     }
+    return false
+    transaction(db) {
+        UsersTable
+            .select(UsersTable.email)
+            .where {
+                UsersTable.email eq email
+            }
+            .forEach {
+                isInTable = true
+            }
+    }
+    return isInTable
+}
 
-    println("free times for Owen Davies")
-    val owenFree = findFreeTimesForPerson("Owen", "Davies")
-    println(owenFree)
+fun addUser(forename: String, surname: String, password: String, email: String): Boolean {
+    if (!emailExists(email)) {
+        return false
+    }
+    transaction(db) {
+        UsersTable
+            .insert { row ->
+                row[UsersTable.forename] = forename
+                row[UsersTable.surname] = surname
+                row[UsersTable.passwordHash] = hashFunc(password)
+                row[UsersTable.email] = email
+            }
+    }
+    return true;
+}
 
-    println("people free on Monday at Hour_10")
-    val mondayFree = findFreePeopleAt("Monday", "Hour_10")
-    println(mondayFree)
+fun removeUser(email: String) {
+    transaction(db) {
+        UsersTable
+            .deleteWhere {
+                UsersTable.email eq email
+            }
+    }
+}
 
+fun getUserByEmail(email: String): List<String> {
+    val tables: List<String> = transaction {
+        SchemaUtils.listTables()
+    }
+    return tables
+    print(tables)
+    val userRow: MutableList<String> = mutableListOf()
+    transaction(db) {
+        UsersTable
+            .selectAll()
+            .where {
+                UsersTable.email eq email
+            }
+            .forEach { row ->
+                userRow.add(row[UsersTable.forename])
+                userRow.add(row[UsersTable.surname])
+                userRow.add(row[UsersTable.passwordHash])
+                userRow.add(row[UsersTable.email])
+                userRow.add(row[UsersTable.studentId].toString())
+                userRow.add(row[UsersTable.timetableId].toString())
+            }
+    }
+    return userRow
+}
+fun checkCredentials(email: String, password: String): Boolean {
+    var valid: Boolean = false
+    transaction(db) {
+        UsersTable
+            .selectAll()
+            .where {
+                (UsersTable.email eq email) and (UsersTable.passwordHash eq hashFunc(password))
+            }
+            .forEach {
+                valid = true
+            }
+    }
+    return valid
+}
+
+fun main() {
 
 }
