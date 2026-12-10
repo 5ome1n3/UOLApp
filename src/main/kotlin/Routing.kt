@@ -15,6 +15,7 @@ fun Application.configureRouting() {
         
         digitalCardRoutes()
         get("/") {
+            addUser("zayan", "akram", "123456", "hbsv0232@leeds.ac.uk")
             call.respondResource("templates/Authentication.html")
         }
 
@@ -31,12 +32,33 @@ fun Application.configureRouting() {
 
                 val valid: Boolean = checkCredentials(email, password)
                 if (valid) {
-
+                    val session = SessionHandler.createSession(email)
+                    call.response.cookies.append(
+                        name="UserToken",
+                        maxAge=3600L,
+                        value=session,
+                        path="/"
+                    )
                     call.respondResource("templates/home.html")
                 } else {
                     call.respondResource("templates/Authentication.html")
                 }
 
+            }
+
+            get("/timetable") {
+                val token = call.request.cookies["UserToken"]
+                if (token != null) {
+                    val email = SessionHandler.getEmailByToken(token)
+                    if (email != null) {
+                        val user = getUserByEmail(email)
+                        val timetableData = getTimeTableById(user[5])
+                        // returns a 2d array, each array stores the hours of the day, 1 for occupied, 0 for free
+                        call.respond(timetableData.toString())
+                    }
+                    call.respond("token invalid")
+                }
+                call.respond("token not found")
             }
 
         }

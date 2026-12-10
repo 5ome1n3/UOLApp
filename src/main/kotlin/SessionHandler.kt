@@ -7,20 +7,24 @@ fun generateToken(): String {
 }
 
 
-class SessionHandler {
+object SessionHandler {
     var sessions = hashMapOf<String, String>()
 
-
-
-    fun createSession(email: String): Pair<String, String> {
+    fun createSession(email: String): String {
         val token = generateToken()
-        sessions[email] = token
-        return Pair<String, String>(email, token)
+        sessions[token] = email
+        return token
     }
 
     fun removeSession(token: String) {
         sessions.remove(token)
     }
 
+    fun getEmailByToken(token: String): String? {
+        if (sessions.containsKey(token)) {
+            return sessions[token]
+        }
+        return null
+    }
 
 }

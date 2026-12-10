@@ -25,7 +25,7 @@ object UsersTable : Table("Users") {
     val passwordHash = text("password")
     val email = text("email")
     val studentId = integer("Student_ID").autoIncrement()
-    val timetableId = integer("Timetable_ID").autoIncrement()
+    val timetableId = integer("Timetable_ID")
 
     override val primaryKey = PrimaryKey(studentId)
 } //
@@ -184,6 +184,33 @@ fun emailExists(email: String): Boolean {
     }
     return isInTable
 }
+// adds a randomised timetables for 7 days for a specified user
+fun addRandomisedTimetable(email: String): MutableList<MutableList<String>> {
+    val table: MutableList<MutableList<String>> = mutableListOf()
+    val timetableId = getUserByEmail(email)[5]
+
+    (1..7).forEach {
+        transaction(db) {
+            TimetableTable
+                .insert { row->
+                    row[TimetableTable.timetableId] = timetableId.toInt()
+                    row[TimetableTable.day] = it.toString()
+                    row[TimetableTable.hour9] = (0..1).random()
+                    row[TimetableTable.hour10] = (0..1).random()
+                    row[TimetableTable.hour11] = (0..1).random()
+                    row[TimetableTable.hour12] = (0..1).random()
+                    row[TimetableTable.hour13] = (0..1).random()
+                    row[TimetableTable.hour14] = (0..1).random()
+                    row[TimetableTable.hour15] = (0..1).random()
+                    row[TimetableTable.hour16] = (0..1).random()
+                    row[TimetableTable.hour17] = (0..1).random()
+                }
+        }
+    }
+    return table
+
+
+}
 
 fun addUser(forename: String, surname: String, password: String, email: String): Boolean {
     if (emailExists(email)) {
@@ -196,17 +223,26 @@ fun addUser(forename: String, surname: String, password: String, email: String):
                 row[UsersTable.surname] = surname
                 row[UsersTable.passwordHash] = hashFunc(password)
                 row[UsersTable.email] = email
+                row[UsersTable.timetableId] = (1..100000).random()
             }
     }
+    addRandomisedTimetable(email)
     return true;
 }
 
 fun removeUser(email: String) {
+    val timetableId = getUserByEmail(email)[5]
+    transaction(db) {
+        TimetableTable
+            .deleteWhere {
+                TimetableTable.timetableId eq timetableId.toInt()
+            }
+    }
     transaction(db) {
         UsersTable
             .deleteWhere {
                 UsersTable.email eq email
-            }
+        }
     }
 }
 
@@ -229,6 +265,34 @@ fun getUserByEmail(email: String): MutableList<String> {
     }
     return userRow
 }
+
+// returns array of timetables for each recorded day for a specified user
+fun getTimeTableById(id: String): MutableList<MutableList<String>> {
+    val table: MutableList<MutableList<String>> = mutableListOf()
+    transaction(db) {
+        TimetableTable
+            .selectAll()
+            .where {
+                TimetableTable.timetableId eq id.toInt()
+            }
+            .forEach { dayTable ->
+                val dayTableArr: MutableList<String> = mutableListOf()
+                dayTableArr.add(dayTable[TimetableTable.day])
+                dayTableArr.add(dayTable[TimetableTable.hour9].toString())
+                dayTableArr.add(dayTable[TimetableTable.hour10].toString())
+                dayTableArr.add(dayTable[TimetableTable.hour11].toString())
+                dayTableArr.add(dayTable[TimetableTable.hour12].toString())
+                dayTableArr.add(dayTable[TimetableTable.hour13].toString())
+                dayTableArr.add(dayTable[TimetableTable.hour14].toString())
+                dayTableArr.add(dayTable[TimetableTable.hour15].toString())
+                dayTableArr.add(dayTable[TimetableTable.hour16].toString())
+                dayTableArr.add(dayTable[TimetableTable.hour17].toString())
+                table.add(dayTableArr)
+            }
+    }
+    return table
+}
+
 fun checkCredentials(email: String, password: String): Boolean {
     var valid: Boolean = false
     transaction(db) {
