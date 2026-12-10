@@ -39,6 +39,7 @@ fun Application.configureRouting() {
                         value=session,
                         path="/"
                     )
+
                     call.respondResource("templates/home.html")
                 } else {
                     call.respondResource("templates/Authentication.html")
@@ -46,10 +47,11 @@ fun Application.configureRouting() {
 
             }
 
-            get("/timetable") {
-                val token = call.request.cookies["UserToken"]
-                if (token != null) {
-                    val email = SessionHandler.getEmailByToken(token)
+        }
+        get("/timetable") {
+            val token = call.request.cookies["UserToken"]
+            if (token != null) {
+                val email = SessionHandler.getEmailByToken(token)
                     if (email != null) {
                         val user = getUserByEmail(email)
                         val timetableData = getTimeTableById(user[5])
@@ -60,8 +62,6 @@ fun Application.configureRouting() {
                 }
                 call.respond("token not found")
             }
-
-        }
 
     }
 }

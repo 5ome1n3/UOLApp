@@ -15,7 +15,6 @@ object SessionHandler {
         sessions[token] = email
         return token
     }
-
     fun removeSession(token: String) {
         sessions.remove(token)
     }
