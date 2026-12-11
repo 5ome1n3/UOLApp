@@ -65,7 +65,17 @@ fun Application.configureRouting() {
                 call.respond("token not found")
                 return@get 
             }
-
+            get("/home"){
+                val token = call.request.cookies["UserToken"]
+                    if (token != null) {
+                        val email = SessionHandler.getEmailByToken(token)
+                        call.respondResource("templates/home.html")
+                }
+                else{
+                    call.respondRedirect("/")
+                    return@get 
+                }
             
     }
+}
 }

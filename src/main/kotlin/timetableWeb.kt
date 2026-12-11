@@ -37,7 +37,7 @@ fun timetableHTML(table: MutableList<MutableList<String>>): String{
 <body>
 <main class="container">
   <h1>My Timetable</h1>
-  <a href="/" role="button" class="outline">Back</a>
+  <a href="/home" role="button" class="outline">Back</a>
 
   <div class="overflow-auto">
   <table>
