@@ -40,7 +40,7 @@ fun Application.configureRouting() {
                         path="/"
                     )
 
-                    call.respondResource("templates/home.html")
+                    call.respondRedirect("/home")
                 } else {
                     call.respondResource("templates/Authentication.html")
                 }

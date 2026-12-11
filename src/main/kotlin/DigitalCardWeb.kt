@@ -13,16 +13,39 @@ fun fullStudentId(id: String): String = "201" + id + "00"
 
 data class Student(val name: String, val username: String, val id: String)
 
-// Hard-coded for now. Later this can come from the database.
-private val demoStudent = Student(name = "Jane Doe", username = "jdoe", id = "2345")
 
 fun Route.digitalCardRoutes() {
     // The card page: http://localhost:8080/card
-    get("/card") {
-        call.respondText(digitalCardHtml(demoStudent), ContentType.Text.Html)
+        get("/card") {
+        // Step 6: who is asking?
+        val token = call.request.cookies["UserToken"]
+        if (token == null) {
+            call.respondRedirect("/")
+            return@get
+        }
+
+        val email = SessionHandler.getEmailByToken(token)
+        if (email == null) {
+            call.respondRedirect("/")
+            return@get
+        }
+
+        // Step 7: load the real student
+        val user = getUserByEmail(email)
+        if (user.isEmpty()) {
+            call.respondRedirect("/")
+            return@get
+        }
+
+        val student = Student(
+            name = user[0] + " " + user[1],          
+            username = user[3].substringBefore("@"),
+            id = user[4]                             
+        )
+
+        call.respondText(digitalCardHtml(student), ContentType.Text.Html)
     }
 
-    // The barcode image the card page points at, e.g. /barcode/201234500
     get("/barcode/{studentId}") {
         val studentId = call.parameters["studentId"].orEmpty()
         if (studentId.isEmpty() || studentId.length > 32 || !studentId.all { it in '0'..'9' }) {
