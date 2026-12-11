@@ -56,12 +56,16 @@ fun Application.configureRouting() {
                         val user = getUserByEmail(email)
                         val timetableData = getTimeTableById(user[5])
                         // returns a 2d array, each array stores the hours of the day, 1 for occupied, 0 for free
-                        call.respond(timetableData.toString())
+                        call.respondText(timetableHTML(timetableData),ContentType.Text.Html)
+                        return@get 
                     }
                     call.respond("token invalid")
+                    return@get 
                 }
                 call.respond("token not found")
+                return@get 
             }
 
+            
     }
 }

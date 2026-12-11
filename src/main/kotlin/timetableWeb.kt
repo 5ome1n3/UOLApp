@@ -1,6 +1,6 @@
 package com.example
 
-val weekdays = listOf("Monday","Tuesday","Wednesday","Thursday","Friday","Satuday","Sunday")
+val weekdays = listOf("Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday")
 
 fun timetableHTML(table: MutableList<MutableList<String>>): String{
     
@@ -48,7 +48,9 @@ fun timetableHTML(table: MutableList<MutableList<String>>): String{
         <th>14:00</th><th>15:00</th><th>16:00</th><th>17:00</th>
       </tr>
     </thead>
+    <tbody>
     $rows
+    </tbody>
   </table>
   </div>
 </main>
